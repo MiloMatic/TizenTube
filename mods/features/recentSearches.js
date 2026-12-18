@@ -57,19 +57,21 @@ function queryFromBody(url, body) {
 
 // ── capture: XMLHttpRequest and fetch ──
 
-const origOpen = XMLHttpRequest.prototype.open;
-const origSend = XMLHttpRequest.prototype.send;
-XMLHttpRequest.prototype.open = function (method, url) {
-  this.__ttUrl = url;
-  return origOpen.apply(this, arguments);
-};
-XMLHttpRequest.prototype.send = function (body) {
-  try {
-    const q = queryFromBody(String(this.__ttUrl || ''), body);
-    if (q) rememberSearch(q);
-  } catch (_) { }
-  return origSend.apply(this, arguments);
-};
+if (typeof XMLHttpRequest === 'function' && XMLHttpRequest.prototype) {
+  const origOpen = XMLHttpRequest.prototype.open;
+  const origSend = XMLHttpRequest.prototype.send;
+  XMLHttpRequest.prototype.open = function (method, url) {
+    this.__ttUrl = url;
+    return origOpen.apply(this, arguments);
+  };
+  XMLHttpRequest.prototype.send = function (body) {
+    try {
+      const q = queryFromBody(String(this.__ttUrl || ''), body);
+      if (q) rememberSearch(q);
+    } catch (_) { }
+    return origSend.apply(this, arguments);
+  };
+}
 
 if (typeof window.fetch === 'function') {
   const origFetch = window.fetch;

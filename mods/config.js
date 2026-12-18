@@ -79,10 +79,11 @@ const defaultConfig = {
   enableHdr: true,
 };
 
+const nativeJsonParse = JSON.parse;
 let localConfig;
 
 try {
-  localConfig = JSON.parse(window.localStorage[CONFIG_KEY]);
+  localConfig = nativeJsonParse(window.localStorage[CONFIG_KEY]);
 } catch (err) {
   console.warn('Config read failed:', err);
   localConfig = defaultConfig;
@@ -92,7 +93,7 @@ export function configRead(key) {
   if (localConfig[key] === undefined) {
     console.warn('Populating key', key, 'with default value', defaultConfig[key]);
     const fallback = defaultConfig[key];
-    localConfig[key] = typeof fallback === 'object' && fallback !== null ? JSON.parse(JSON.stringify(fallback)) : fallback;
+    localConfig[key] = typeof fallback === 'object' && fallback !== null ? nativeJsonParse(JSON.stringify(fallback)) : fallback;
   }
 
   return localConfig[key];
