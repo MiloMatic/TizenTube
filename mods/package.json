@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "build": "rollup -c rollup.config.js",
-    "test": "npm run build && node --test tests/"
+    "test": "npm run build && node --test tests/*.test.js tests/*.test.mjs"
   },
   "keywords": [],
   "author": "Reis Can, YouTube WebOs contributors",
