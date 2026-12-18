@@ -1,0 +1,62 @@
+name: Build TizenBrew Module
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-dist:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build and test mods (userScript.js)
+        working-directory: mods
+        run: |
+          npm install
+          npm test
+
+      - name: Build DIAL service (service.js)
+        working-directory: service
+        run: |
+          npm install
+          npx rollup -c rollup.config.js
+
+      - name: Verify build outputs
+        run: |
+          test -s dist/userScript.js
+          test -s dist/service.js
+          ls -lh dist/
+
+      - name: Publish dist branch for TizenBrew
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          WORK=$(mktemp -d)
+          cp package.json LICENSE README.md "$WORK/"
+          mkdir -p "$WORK/dist"
+          cp dist/userScript.js dist/service.js "$WORK/dist/"
+          cd "$WORK"
+          git init -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Build TizenBrew module from ${GITHUB_SHA::7}"
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dist:dist
+
+      - name: Purge jsDelivr CDN cache
+        run: |
+          curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/package.json" || true
+          curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/dist/userScript.js" || true
+          curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/dist/service.js" || true
