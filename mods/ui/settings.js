@@ -25,6 +25,12 @@ export default function modernUI(update, parameters) {
                 ])
             }
         },
+        configRead('enableRecentSearches') ? {
+            name: t('recentSearches.title'),
+            icon: 'SEARCH',
+            value: null,
+            run: 'SHOW_RECENT_SEARCHES'
+        } : null,
         {
             name: t('settings.options.socialMedia.title'),
             icon: 'PRIVACY_UNLISTED',
@@ -250,6 +256,11 @@ export default function modernUI(update, parameters) {
                     name: t('settings.options.misc.options.resumeFix'),
                     icon: 'TIMER',
                     value: 'enableResumeFix'
+                },
+                {
+                    name: t('settings.options.misc.options.recentSearches'),
+                    icon: 'SEARCH',
+                    value: 'enableRecentSearches'
                 },
                 {
                     name: t('settings.options.misc.options.whosWatching.title'),
@@ -873,7 +884,9 @@ export default function modernUI(update, parameters) {
                     secondaryIcon:
                         currentVal === null ? 'CHEVRON_RIGHT' : currentVal ? 'CHECK_BOX' : 'CHECK_BOX_OUTLINE_BLANK'
                 },
-                currentVal !== null
+                setting.run
+                    ? [{ customAction: { action: setting.run } }]
+                    : currentVal !== null
                     ? [
                         {
                             setClientSettingEndpoint: {

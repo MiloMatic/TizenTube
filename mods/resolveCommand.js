@@ -10,6 +10,7 @@ import qrcode from 'qrcode-npm';
 import showGuideSettings from './ui/sidebarModification.js';
 import { blockChannel, hideVideoLocally } from './utils/blocklist.js';
 import { applyRememberedPosition } from './features/resumePosition.js';
+import { showRecentSearches, clearRecentSearches } from './features/recentSearches.js';
 
 export default function resolveCommand(cmd, _) {
     // resolveCommand function is pretty OP, it can do from opening modals, changing client settings and way more.
@@ -343,6 +344,13 @@ function customAction(action, parameters) {
                 overlayMessageRenderer(t('player.share.qrCodeScanMessage')),
                 QrCodeRenderer(qrDataUrl)
             ]), 'tt-share-modal');
+            break;
+        case 'SHOW_RECENT_SEARCHES':
+            showRecentSearches();
+            break;
+        case 'CLEAR_RECENT_SEARCHES':
+            clearRecentSearches();
+            showToast(t('recentSearches.title'), t('recentSearches.cleared'));
             break;
         case 'SHOW_GUIDE_BUTTONS':
             showGuideSettings('SHOW_GUIDE_BUTTONS', parameters);
