@@ -76,6 +76,7 @@ const defaultConfig = {
   hiddenVideos: [],
   enableResumeFix: true,
   enableRecentSearches: true,
+  enableHdr: true,
 };
 
 let localConfig;
