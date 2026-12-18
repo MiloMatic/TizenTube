@@ -9,6 +9,7 @@ import { requestNextAndNavigateChannel, getFeedbackPanelTokens, sendFeedbackToke
 import qrcode from 'qrcode-npm';
 import showGuideSettings from './ui/sidebarModification.js';
 import { blockChannel, hideVideoLocally } from './utils/blocklist.js';
+import { applyRememberedPosition } from './features/resumePosition.js';
 
 export default function resolveCommand(cmd, _) {
     // resolveCommand function is pretty OP, it can do from opening modals, changing client settings and way more.
@@ -188,6 +189,8 @@ export function patchResolveCommand() {
                     }
                 } else if (cmd?.watchEndpoint?.videoId) {
                     window.isPipPlaying = false;
+                    // A tile from a page loaded before this video was watched has a stale resume time.
+                    applyRememberedPosition(cmd.watchEndpoint);
                     const ytlrPlayerContainer = document.querySelector('ytlr-player-container');
                     ytlrPlayerContainer.style.removeProperty('z-index');
                 }

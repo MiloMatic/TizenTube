@@ -74,6 +74,7 @@ const defaultConfig = {
   blockedChannels: [],
   blockedChannelNames: {},
   hiddenVideos: [],
+  enableResumeFix: true,
 };
 
 let localConfig;
