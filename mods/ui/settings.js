@@ -258,6 +258,11 @@ export default function modernUI(update, parameters) {
                     value: 'enableResumeFix'
                 },
                 {
+                    name: t('settings.options.misc.options.resumeRecovery'),
+                    icon: 'REFRESH',
+                    value: 'enableResumeRecovery'
+                },
+                {
                     name: t('settings.options.misc.options.recentSearches'),
                     icon: 'SEARCH',
                     value: 'enableRecentSearches'

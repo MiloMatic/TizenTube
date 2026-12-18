@@ -75,6 +75,7 @@ const defaultConfig = {
   blockedChannelNames: {},
   hiddenVideos: [],
   enableResumeFix: true,
+  enableResumeRecovery: true,
   enableRecentSearches: true,
   enableHdr: true,
 };

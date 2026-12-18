@@ -23,6 +23,7 @@ import "./features/preferredVideoQuality.js";
 import "./features/hdr.js";
 import "./features/videoQueuing.js";
 import "./features/resumePosition.js";
+import "./features/resumeRecovery.js";
 import "./features/recentSearches.js";
 import "./features/enableFeatures.js";
 import "./ui/customUI.js";
