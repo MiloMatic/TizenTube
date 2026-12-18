@@ -15,24 +15,35 @@ echo "==> Building DIAL service..."
 test -s "$REPO_ROOT/dist/userScript.js"
 test -s "$REPO_ROOT/dist/service.js"
 
-echo "==> Publishing dist branch to $REMOTE ($REMOTE_URL)..."
+VERSION="$(node -p "require('$REPO_ROOT/package.json').version")"
+
+echo "==> Publishing dist branch v$VERSION to $REMOTE ($REMOTE_URL)..."
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
-cp "$REPO_ROOT/package.json" "$REPO_ROOT/LICENSE" "$REPO_ROOT/README.md" "$WORK/"
+cp "$REPO_ROOT/LICENSE" "$REPO_ROOT/README.md" "$WORK/"
+node -e "
+  const fs = require('fs');
+  const pkg = JSON.parse(fs.readFileSync('$REPO_ROOT/package.json', 'utf8'));
+  pkg.main = 'dist/userScript-' + pkg.version + '.js';
+  fs.writeFileSync('$WORK/package.json', JSON.stringify(pkg, null, 2) + '\n');
+"
 mkdir -p "$WORK/dist"
+cp "$REPO_ROOT/dist/userScript.js" "$WORK/dist/userScript-${VERSION}.js"
 cp "$REPO_ROOT/dist/userScript.js" "$REPO_ROOT/dist/service.js" "$WORK/dist/"
 
 (
   cd "$WORK"
   git init -q -b dist
   git add -A
-  git commit -q -m "Build TizenBrew module from $SHA"
+  git commit -q -m "Build TizenBrew module v$VERSION from $SHA"
   git push --force "$REMOTE_URL" dist:dist
 )
 
 echo "==> Purging jsDelivr CDN cache..."
+sleep 5
 curl -fsS "https://purge.jsdelivr.net/gh/MiloMatic/TizenTube@dist/package.json" >/dev/null || true
+curl -fsS "https://purge.jsdelivr.net/gh/MiloMatic/TizenTube@dist/dist/userScript-${VERSION}.js" >/dev/null || true
 curl -fsS "https://purge.jsdelivr.net/gh/MiloMatic/TizenTube@dist/dist/userScript.js" >/dev/null || true
 curl -fsS "https://purge.jsdelivr.net/gh/MiloMatic/TizenTube@dist/dist/service.js" >/dev/null || true
 

@@ -43,20 +43,31 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          VERSION=$(node -p "require('./package.json').version")
           WORK=$(mktemp -d)
-          cp package.json LICENSE README.md "$WORK/"
+          cp LICENSE README.md "$WORK/"
+          node -e "
+            const fs = require('fs');
+            const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+            pkg.main = 'dist/userScript-' + pkg.version + '.js';
+            fs.writeFileSync('$WORK/package.json', JSON.stringify(pkg, null, 2) + '\n');
+          "
           mkdir -p "$WORK/dist"
+          cp dist/userScript.js "$WORK/dist/userScript-${VERSION}.js"
           cp dist/userScript.js dist/service.js "$WORK/dist/"
           cd "$WORK"
           git init -b dist
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Build TizenBrew module from ${GITHUB_SHA::7}"
+          git commit -m "Build TizenBrew module v${VERSION} from ${GITHUB_SHA::7}"
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dist:dist
 
       - name: Purge jsDelivr CDN cache
         run: |
+          sleep 5
+          VERSION=$(node -p "require('./package.json').version")
           curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/package.json" || true
+          curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/dist/userScript-${VERSION}.js" || true
           curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/dist/userScript.js" || true
           curl -fsS "https://purge.jsdelivr.net/gh/${GITHUB_REPOSITORY}@dist/dist/service.js" || true
